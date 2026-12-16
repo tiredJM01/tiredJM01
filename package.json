@@ -1,0 +1,12 @@
+{
+  "name": "tiredjm01-profile",
+  "private": true,
+  "description": "Profile README and the script that builds its animated ASCII SVGs.",
+  "type": "module",
+  "scripts": {
+    "readme": "node scripts/build-readme.mjs"
+  },
+  "devDependencies": {
+    "ascii.rest": "0.4.0"
+  }
+}
