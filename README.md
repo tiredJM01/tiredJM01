@@ -8,11 +8,26 @@
 </div>
 
 <p align="center">
-  <a href="https://tiredjm01.github.io"><kbd>&nbsp;portfolio&nbsp;</kbd></a>
+  <a href="https://tiredjm01.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/portfolio.dark.svg">
+      <img alt="Portfolio" src="assets/readme/portfolio.svg" width="194" height="60">
+    </picture>
+  </a>
   &nbsp;
-  <a href="https://discord.gg/NqP6VJ2rqJ"><kbd>&nbsp;discord&nbsp;</kbd></a>
+  <a href="https://discord.gg/NqP6VJ2rqJ">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/discord.dark.svg">
+      <img alt="Discord" src="assets/readme/discord.svg" width="194" height="60">
+    </picture>
+  </a>
   &nbsp;
-  <a href="https://www.youtube.com/@sleepyjm01"><kbd>&nbsp;youtube&nbsp;</kbd></a>
+  <a href="https://www.youtube.com/@sleepyjm01">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/youtube.dark.svg">
+      <img alt="YouTube" src="assets/readme/youtube.svg" width="194" height="60">
+    </picture>
+  </a>
 </p>
 
 <p align="center">

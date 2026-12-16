@@ -8,11 +8,11 @@
 // or copy. The ascii.rest version is pinned and the output is committed, so
 // GitHub needs no build step to show it.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bannerSvg, svg } from "ascii.rest/svg";
-import { freeze } from "ascii.rest/kit";
+import { freeze, fromSvg, snapshot } from "ascii.rest/kit";
 import * as java from "ascii.rest/pieces/java";
 import * as python from "ascii.rest/pieces/python";
 
@@ -71,6 +71,57 @@ const javaPalette = [
 const pythonPiece = tint(freeze(python, 0), pythonPalette);
 const javaPiece = tint(freeze(java, 0), javaPalette);
 
+// Link buttons: Phosphor icons (scripts/phosphor, MIT) turned into 10x5 ASCII
+// with ascii.rest's fromSvg(), then set beside the label inside a rounded
+// rectangle. Still SVGs, one light and one dark version each.
+const MONO = `ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace`;
+
+const buttonThemes = {
+    light: { bg: "#f2f6ff", border: "#b9cdf2", icon: "#2563eb", label: "#1e3a8a", arrow: "#5b7bb5" },
+    dark: { bg: "#0e1729", border: "#2e4573", icon: "#7db7ff", label: "#eef3ff", arrow: "#8fa6cf" },
+};
+
+const escapeXml = (text) =>
+    text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function asciiIcon(markup, name) {
+    const piece = fromSvg(markup, {
+        style: "logo",
+        cols: 10,
+        rows: 5,
+        margin: 0,
+        color: false,
+        name,
+    });
+    return snapshot(piece, 0, { mono: true, paper: true })
+        .text.split("\n")
+        .map((row) => row.padEnd(piece.meta.cols, " "));
+}
+
+function buttonSvg(label, rows, themeName) {
+    const c = buttonThemes[themeName];
+    const width = 194;
+    const height = 60;
+    const iconX = 12;
+    const iconW = rows[0].length * 5;
+    const iconText = rows
+        .map(
+            (row, i) =>
+                `<text x="${iconX}" y="${12 + i * 10}" textLength="${iconW}" lengthAdjust="spacing">${escapeXml(row)}</text>`
+        )
+        .join("");
+    const labelX = iconX + iconW + 10;
+    const arrowX = width - 26;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(label)}">
+  <title>${escapeXml(label)}</title>
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="13" fill="${c.bg}" stroke="${c.border}" stroke-width="1.5"/>
+  <g fill="${c.icon}" font-family='${MONO}' font-size="8" font-weight="600" xml:space="preserve">${iconText}</g>
+  <text x="${labelX}" y="36" fill="${c.label}" font-family='${MONO}' font-size="16.5" font-weight="700" letter-spacing="0.2">${escapeXml(label)}</text>
+  <path d="M${arrowX} 30h11m-4.5-4.5 4.5 4.5-4.5 4.5" fill="none" stroke="${c.arrow}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`;
+}
+
 const outputs = {
     "banner.svg": bannerSvg("JM01", { ...banner, dark: false }),
     "banner.dark.svg": bannerSvg("JM01", { ...banner, dark: true }),
@@ -79,6 +130,17 @@ const outputs = {
     "java.svg": svg(javaPiece, { ...logo, dark: false, label: "Java, in ascii" }),
     "java.dark.svg": svg(javaPiece, { ...logo, dark: true, label: "Java, in ascii" }),
 };
+
+const phosphorDir = join(root, "scripts", "phosphor");
+for (const [file, label, icon] of [
+    ["portfolio", "portfolio", "globe.svg"],
+    ["discord", "discord", "discord-logo.svg"],
+    ["youtube", "youtube", "youtube-logo.svg"],
+]) {
+    const rows = asciiIcon(readFileSync(join(phosphorDir, icon), "utf8"), label);
+    outputs[`${file}.svg`] = buttonSvg(label, rows, "light");
+    outputs[`${file}.dark.svg`] = buttonSvg(label, rows, "dark");
+}
 
 for (const [name, contents] of Object.entries(outputs)) {
     const file = join(outDir, name);
